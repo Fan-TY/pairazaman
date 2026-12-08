@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+    <title th:text="'Contrato ' + ${contrato.codigo}">Contrato</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        Contrato <span th:text="${contrato.codigo}">CT-0001</span>
+                        <span class="badge fs-6 align-middle ms-2" th:classappend="'bg-' + ${contrato.estadoContrato.colorBadge}"
+                              th:text="${contrato.estadoContrato.etiqueta}">Activo</span>
+                    </h2>
+                    <p class="text-muted mb-0">Detalle y acciones del contrato de servicio.</p>
+                </div>
+                <a th:href="@{/contratos}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Regresar
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- Datos -->
+                <div class="col-12 col-lg-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold text-uppercase text-muted small mb-3">Cliente</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-md-6">
+                                    <div class="small text-muted">Nombre / Razón social</div>
+                                    <div class="fw-semibold" th:text="${contrato.cliente.nombresRazonSocial}">Cliente</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="small text-muted">DNI / RUC</div>
+                                    <div class="fw-semibold" th:text="${contrato.cliente.dniRuc}">0102030405</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="small text-muted">Teléfono</div>
+                                    <div class="fw-semibold" th:text="${contrato.cliente.telefono != null} ? ${contrato.cliente.telefono} : '—'">999</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="small text-muted">Dirección</div>
+                                    <div class="fw-semibold" th:text="${contrato.cliente.direccion != null} ? ${contrato.cliente.direccion} : '—'">Dirección</div>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-uppercase text-muted small mb-3">Servicio</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-md-6">
+                                    <div class="small text-muted">Plan</div>
+                                    <div class="fw-semibold" th:text="${contrato.plan != null} ? ${contrato.plan.nombre} : '—'">Plan</div>
+                                    <small class="text-muted" th:if="${contrato.plan != null}">
+                                        <span th:text="${contrato.plan.tipo.nombreVisible}">Tipo</span>
+                                        <span th:if="${contrato.plan.velocidadMbps != null}" th:text="'· ' + ${contrato.plan.velocidadMbps} + ' Mbps'"></span>
+                                        <span th:if="${contrato.plan.cantidadCanales != null}" th:text="'· ' + ${contrato.plan.cantidadCanales} + ' canales'"></span>
+                                    </small>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <div class="small text-muted">Precio pactado (mensual)</div>
+                                    <div class="fw-semibold"
+                                         th:text="${contrato.precioPactado != null} ? 'S/ ' + ${#numbers.formatDecimal(contrato.precioPactado, 1, 'COMMA', 2, 'POINT')} : '—'">S/ 0.00</div>
+                                    <small class="text-muted"
+                                           th:if="${contrato.plan != null and contrato.precioPactado != null and contrato.precioPactado.compareTo(contrato.plan.precioMensual) != 0}"
+                                           th:text="'Precio de lista: S/ ' + ${#numbers.formatDecimal(contrato.plan.precioMensual, 1, 'COMMA', 2, 'POINT')}">Precio de lista</small>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-uppercase text-muted small mb-3">Vigencia</h6>
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="small text-muted">Inicio</div>
+                                    <div class="fw-semibold" th:text="${contrato.fechaInicio != null} ? ${#temporals.format(contrato.fechaInicio, 'dd/MM/yyyy')} : '—'">01/01/2026</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="small text-muted">Vence</div>
+                                    <div class="fw-semibold" th:text="${contrato.fechaFin != null} ? ${#temporals.format(contrato.fechaFin, 'dd/MM/yyyy')} : '—'">01/01/2027</div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="small text-muted">Plazo inicial</div>
+                                    <div class="fw-semibold" th:text="${contrato.vigenciaMeses != null} ? ${contrato.vigenciaMeses} + ' meses' : '—'">12 meses</div>
+                                </div>
+                                <div class="col-6 col-md-3" th:if="${contrato.estadoContrato.name() == 'ACTIVO' and contrato.diasParaVencer != null}">
+                                    <div class="small text-muted">Días restantes</div>
+                                    <div class="fw-semibold" th:classappend="${contrato.diasParaVencer <= 30} ? 'text-danger'"
+                                         th:text="${contrato.diasParaVencer}">100</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones -->
+                <div class="col-12 col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4 d-grid gap-2">
+                            <h6 class="fw-bold text-uppercase text-muted small mb-1">Acciones</h6>
+
+                            <a th:if="${contrato.estadoContrato.name() == 'ACTIVO'}"
+                               th:href="@{/instalaciones/nueva(contratoId=${contrato.id})}" class="btn btn-pz">
+                                <i class="bi bi-tools me-1"></i> Generar orden de instalación
+                            </a>
+
+                            <button th:if="${contrato.estadoContrato.name() == 'ACTIVO' or contrato.estadoContrato.name() == 'VENCIDO'}"
+                                    type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalRenovar">
+                                <i class="bi bi-arrow-repeat me-1"></i> Renovar
+                            </button>
+
+                            <form th:if="${contrato.estadoContrato.name() == 'ACTIVO'}"
+                                  th:action="@{'/contratos/' + ${contrato.id} + '/suspender'}" method="post" class="m-0 d-grid">
+                                <button type="submit" class="btn btn-outline-warning">
+                                    <i class="bi bi-pause-circle me-1"></i> Suspender
+                                </button>
+                            </form>
+
+                            <form th:if="${contrato.estadoContrato.name() == 'SUSPENDIDO'}"
+                                  th:action="@{'/contratos/' + ${contrato.id} + '/reactivar'}" method="post" class="m-0 d-grid">
+                                <button type="submit" class="btn btn-outline-success">
+                                    <i class="bi bi-play-circle me-1"></i> Reactivar
+                                </button>
+                            </form>
+
+                            <button th:unless="${contrato.estadoContrato.name() == 'CANCELADO'}"
+                                    type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalCancelar">
+                                <i class="bi bi-x-circle me-1"></i> Cancelar contrato
+                            </button>
+
+                            <p class="text-muted small mb-0" th:if="${contrato.estadoContrato.name() == 'CANCELADO'}">
+                                Este contrato está cancelado y ya no admite cambios.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalRenovar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form th:action="@{'/contratos/' + ${contrato.id} + '/renovar'}" method="post" class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Renovar contrato</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label for="mesesRenovar" class="form-label fw-semibold small">Meses a renovar</label>
+                    <input type="number" id="mesesRenovar" name="meses" class="form-control" value="12" min="1" max="60" step="1" required>
+                    <div class="form-text">
+                        Si el contrato sigue vigente, los meses se suman a su fecha de vencimiento;
+                        si ya venció, se cuentan desde hoy.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-pz px-4">Renovar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCancelar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form th:action="@{'/contratos/' + ${contrato.id} + '/cancelar'}" method="post" class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Cancelar contrato</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">
+                        ¿Seguro que quieres cancelar el contrato <strong th:text="${contrato.codigo}">CT-0001</strong>?
+                        Esta acción no se puede deshacer.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Volver</button>
+                    <button type="submit" class="btn btn-danger px-4">Cancelar contrato</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

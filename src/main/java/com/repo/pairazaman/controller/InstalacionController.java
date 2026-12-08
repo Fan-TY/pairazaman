@@ -84,8 +84,20 @@ public class InstalacionController {
     }
 
     @GetMapping("/nueva")
-    public String nueva(Model model) {
-        cargarFormulario(model, new OrdenInstalacionDto(), "Programar nueva orden", false);
+    public String nueva(@RequestParam(required = false) Long contratoId, Model model) {
+        OrdenInstalacionDto dto = new OrdenInstalacionDto();
+        if (contratoId != null) {
+            instalacionService.contratosParaOrden().stream()
+                    .filter(c -> contratoId.equals(c.getId()))
+                    .findFirst()
+                    .ifPresent(c -> {
+                        dto.setContratoId(c.getId());
+                        if (c.getCliente() != null) {
+                            dto.setDireccion(c.getCliente().getDireccion());
+                        }
+                    });
+        }
+        cargarFormulario(model, dto, "Programar nueva orden", false);
         return "instalaciones/form";
     }
 

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+    <title>Contratos</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Contratos de servicio</h2>
+            <p class="text-muted mb-0">Registra contratos, controla su vigencia y genera la orden de instalación.</p>
+        </div>
+        <a th:href="@{/contratos/nuevo}" class="btn btn-pz px-4">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo contrato
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/contratos}" method="get" class="row g-3 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label for="filtroBusqueda" class="form-label small fw-semibold text-muted">Buscar</label>
+                    <input type="text" id="filtroBusqueda" name="q" th:value="${busqueda}" class="form-control"
+                           placeholder="Código, cliente o DNI/RUC">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label for="filtroEstado" class="form-label small fw-semibold text-muted">Estado</label>
+                    <select name="estado" id="filtroEstado" class="form-select">
+                        <option value="">-- Todos los estados --</option>
+                        <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"
+                                th:selected="${e == estadoSeleccionado}"></option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-secondary flex-grow-1">
+                        <i class="bi bi-funnel-fill me-1"></i> Aplicar filtros
+                    </button>
+                    <a th:href="@{/contratos}" class="btn btn-outline-secondary" title="Limpiar filtros">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Código</th>
+                    <th>Cliente</th>
+                    <th>Plan</th>
+                    <th class="text-end">Precio pactado</th>
+                    <th>Inicio</th>
+                    <th>Vence</th>
+                    <th>Estado</th>
+                    <th class="text-end pe-4">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(contratos)}">
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        No hay contratos con los criterios seleccionados.
+                    </td>
+                </tr>
+                <tr th:each="c : ${contratos}">
+                    <td class="ps-4 fw-semibold" th:text="${c.codigo}">CT-0001</td>
+                    <td>
+                        <span class="fw-semibold" th:text="${c.cliente.nombresRazonSocial}">Cliente</span>
+                        <small class="text-muted d-block" th:text="${c.cliente.dniRuc}">0102030405</small>
+                    </td>
+                    <td th:text="${c.plan != null} ? ${c.plan.nombre} : '—'">Plan</td>
+                    <td class="text-end"
+                        th:text="${c.precioPactado != null} ? 'S/ ' + ${#numbers.formatDecimal(c.precioPactado, 1, 'COMMA', 2, 'POINT')} : '—'">S/ 0.00</td>
+                    <td th:text="${c.fechaInicio != null} ? ${#temporals.format(c.fechaInicio, 'dd/MM/yyyy')} : '—'">01/01/2026</td>
+                    <td>
+                        <span th:text="${c.fechaFin != null} ? ${#temporals.format(c.fechaFin, 'dd/MM/yyyy')} : '—'">01/01/2027</span>
+                        <small class="text-danger d-block"
+                               th:if="${c.estadoContrato.name() == 'ACTIVO' and c.diasParaVencer != null and c.diasParaVencer <= 30}"
+                               th:text="'Vence en ' + ${c.diasParaVencer} + ' día(s)'">Vence en 10 día(s)</small>
+                    </td>
+                    <td>
+                            <span class="badge" th:classappend="'bg-' + ${c.estadoContrato.colorBadge}"
+                                  th:text="${c.estadoContrato.etiqueta}">Estado</span>
+                    </td>
+                    <td class="text-end pe-4">
+                        <a th:href="@{'/contratos/' + ${c.id}}" class="btn btn-sm btn-outline-primary" title="Ver detalle">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>
