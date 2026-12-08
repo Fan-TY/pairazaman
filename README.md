@@ -1,28 +1,31 @@
 # Pairazaman — Gestión de Clientes (RF-01 / ECU-01)
 
-Módulo de clientes con backend **Spring Boot + PostgreSQL** y frontend **React + Vite**.
+Módulo de clientes con backend **Spring Boot + MySQL** y frontend **React + Vite**.
 
 ## Requisitos
 
 - Java 17+
-- PostgreSQL 14+
+- MySQL 8+
 - Node.js 18+
 
 ## 1. Base de datos
 
-Crea la base de datos (Hibernate crea las tablas con `ddl-auto=update`):
+Inicia el servicio de MySQL y ejecuta lo siguiente **una sola vez**. Hibernate crea las tablas automáticamente con `ddl-auto=update`:
 
 ```sql
-CREATE DATABASE pairazaman_db;
+CREATE DATABASE IF NOT EXISTS pairazaman_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'pairazaman'@'localhost' IDENTIFIED BY 'pairazaman';
+GRANT ALL PRIVILEGES ON pairazaman_db.* TO 'pairazaman'@'localhost';
+FLUSH PRIVILEGES;
 ```
 
 Credenciales por defecto en `src/main/resources/application.properties`:
 
 | Variable | Valor por defecto |
 |---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/pairazaman_db` |
-| `DB_USERNAME` | `postgres` |
-| `DB_PASSWORD` | `postgres` |
+| `DB_URL` | `jdbc:mysql://localhost:3306/pairazaman_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `DB_USERNAME` | `pairazaman` |
+| `DB_PASSWORD` | `pairazaman` |
 
 Puedes sobreescribirlas con variables de entorno.
 
