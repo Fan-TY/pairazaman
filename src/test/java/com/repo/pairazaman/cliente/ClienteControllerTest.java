@@ -6,8 +6,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -16,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@WithMockUser(roles = "GERENTE")
 class ClienteControllerTest {
 
     @Autowired
@@ -31,7 +35,7 @@ class ClienteControllerTest {
 
     @Test
     void registraClienteYLoFiltraPorNombreYEstado() throws Exception {
-        mockMvc.perform(post("/api/clientes")
+        mockMvc.perform(post("/api/clientes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -66,7 +70,7 @@ class ClienteControllerTest {
         cliente.setTipo(TipoCliente.COMERCIO);
         cliente = clienteRepository.save(cliente);
 
-        mockMvc.perform(patch("/api/clientes/{id}/estado", cliente.getId())
+        mockMvc.perform(patch("/api/clientes/{id}/estado", cliente.getId()).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"estado\":\"INACTIVO\"}"))
                 .andExpect(status().isOk())
@@ -83,7 +87,7 @@ class ClienteControllerTest {
 
     @Test
     void rechazaDniInvalidoYClienteInexistente() throws Exception {
-        mockMvc.perform(post("/api/clientes")
+        mockMvc.perform(post("/api/clientes").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"dniRuc":"123","nombresRazonSocial":"Prueba","tipo":"HOGAR"}
@@ -94,5 +98,26 @@ class ClienteControllerTest {
         mockMvc.perform(get("/api/clientes/{id}", 9999))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.mensaje").exists());
+    }
+
+    @Test
+    @WithAnonymousUser
+    void rechazaPeticionesSinSesion() throws Exception {
+        mockMvc.perform(get("/api/clientes"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "TECNICO")
+    void tecnicoNoAccedeAClientes() throws Exception {
+        mockMvc.perform(get("/api/clientes"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "SECRETARIA")
+    void secretariaAccedeAClientes() throws Exception {
+        mockMvc.perform(get("/api/clientes"))
+                .andExpect(status().isOk());
     }
 }

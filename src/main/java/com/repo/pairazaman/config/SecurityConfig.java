@@ -3,12 +3,16 @@ package com.repo.pairazaman.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 @EnableWebSecurity
@@ -21,23 +25,29 @@ public class SecurityConfig {
     }
 
     @Bean
+    static RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.fromHierarchy("""
+                ROLE_GERENTE > ROLE_SECRETARIA
+                ROLE_GERENTE > ROLE_COBRANZA
+                ROLE_GERENTE > ROLE_TECNICO
+                """);
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // La API REST de clientes se consume desde React sin token CSRF.
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**", "/error").permitAll()
                         .requestMatchers("/login").permitAll()
-                        // Módulo de clientes (React) — se protegerá por roles cuando el frontend
-                        // integre el login. Por ahora queda accesible para no romper la API.
-                        .requestMatchers("/api/**").permitAll()
+                        .requestMatchers("/api/clientes/**").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")
+                        .requestMatchers("/api/reclamos/**").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
+                        .requestMatchers("/api/incidencias/**").hasAnyRole("GERENTE", "TECNICO")
+                        .requestMatchers("/api/**").hasRole("GERENTE")
                         .requestMatchers("/reportes/**").hasAnyRole("GERENTE", "COBRANZA")
                         .requestMatchers("/usuarios/**", "/planes/**", "/alertas/**").hasRole("GERENTE")
                         .requestMatchers("/camaras/**").hasRole("GERENTE")
                         .requestMatchers("/contratos/**").hasAnyRole("GERENTE", "SECRETARIA")
                         .requestMatchers("/clientes/**").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")
-                        // Programación de órdenes (RF-03): la gestiona Secretaria/Gerente. El técnico solo
-                        // puede ver el listado de sus órdenes (GET /instalaciones) y el panel móvil.
                         .requestMatchers(HttpMethod.GET, "/instalaciones").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
                         .requestMatchers("/instalaciones/mis-ordenes/**").hasAnyRole("GERENTE", "TECNICO")
                         .requestMatchers("/instalaciones/**", "/tecnicos/**").hasAnyRole("GERENTE", "SECRETARIA")
@@ -62,6 +72,9 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .exceptionHandling(ex -> ex
+                        .defaultAuthenticationEntryPointFor(
+                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                                request -> request.getRequestURI().startsWith("/api/"))
                         .accessDeniedPage("/acceso-denegado")
                 );
 
