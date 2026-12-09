@@ -17,11 +17,11 @@ public class PagoVencimientoScheduler {
 
     @EventListener(ApplicationReadyEvent.class)
     public void alIniciar() {
-        alertaService.actualizarPagosVencidos();
+        alertaService.actualizarVencimientos();
     }
 
-    @Scheduled(cron = "0 5 0 * * *")
+    @Scheduled(cron = "0 5 0 * * *", zone = "America/Lima")
     public void actualizarDiariamente() {
-        alertaService.actualizarPagosVencidos();
+        alertaService.actualizarVencimientos();
     }
 }

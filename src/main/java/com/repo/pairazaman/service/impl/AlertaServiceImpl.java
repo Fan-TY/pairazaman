@@ -56,8 +56,25 @@ public class AlertaServiceImpl implements AlertaService {
     }
 
     @Override
+    public void actualizarVencimientos() {
+        LocalDate hoy = LocalDate.now();
+        pagoRepository.marcarVencidos(hoy);
+        contratoRepository.marcarVencidos(hoy);
+    }
+
+    @Override
     public List<AlertaDto> generar() {
-        actualizarPagosVencidos();
+        actualizarVencimientos();
+        return construir();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int contar() {
+        return construir().size();
+    }
+
+    private List<AlertaDto> construir() {
         LocalDate hoy = LocalDate.now();
         LocalDateTime ahora = LocalDateTime.now();
 

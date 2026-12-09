@@ -16,7 +16,7 @@
     <li th:replace="~{layout/menu :: item('bi-bar-chart-fill', 'Reportes', '/reportes', ${#authorization.expression('hasAnyRole(''GERENTE'',''COBRANZA'')')})}"></li>
     <li th:replace="~{layout/menu :: item('bi-wifi', 'Planes', '/planes', ${#authorization.expression('hasRole(''GERENTE'')')})}"></li>
     <li th:replace="~{layout/menu :: item('bi-camera-video-fill', 'Cámaras', '/camaras', ${#authorization.expression('hasRole(''GERENTE'')')})}"></li>
-    <li th:replace="~{layout/menu :: item('bi-bell-fill', 'Alertas', '/alertas', ${#authorization.expression('hasRole(''GERENTE'')')})}"></li>
+    <li th:replace="~{layout/menu :: item('bi-bell-fill', 'Alertas', '/alertas', ${#authorization.expression('hasAnyRole(''GERENTE'',''SECRETARIA'')')})}"></li>
     <li th:replace="~{layout/menu :: item('bi-person-gear', 'Usuarios', '/usuarios', ${#authorization.expression('hasRole(''GERENTE'')')})}"></li>
 </ul>
 

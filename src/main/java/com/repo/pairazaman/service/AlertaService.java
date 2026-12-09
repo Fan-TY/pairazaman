@@ -8,5 +8,9 @@ public interface AlertaService {
 
     List<AlertaDto> generar();
 
+    int contar();
+
     int actualizarPagosVencidos();
+
+    void actualizarVencimientos();
 }

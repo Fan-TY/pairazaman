@@ -56,6 +56,7 @@
                                 <li><a class="dropdown-item" th:href="@{/instalaciones/agenda}"><i class="bi bi-calendar-week"></i> Agenda semanal</a></li>
                                 <li><a class="dropdown-item" th:href="@{/tecnicos}"><i class="bi bi-person-gear"></i> Personal técnico</a></li>
                                 <li><a class="dropdown-item" th:href="@{/reclamos}"><i class="bi bi-flag-fill"></i> Reclamos</a></li>
+                                <li><a class="dropdown-item" th:href="@{/alertas}"><i class="bi bi-bell-fill"></i> Alertas</a></li>
                             </ul>
                         </li>
                         <li class="nav-item" sec:authorize="!hasAnyRole('GERENTE','SECRETARIA')">
@@ -98,6 +99,14 @@
                                 </span>
                         </li>
                     </ul>
+
+                    <a sec:authorize="hasAnyRole('GERENTE','SECRETARIA','COBRANZA')"
+                       th:if="${totalAlertas != null and totalAlertas > 0}"
+                       th:href="@{/alertas}"
+                       th:aria-label="${totalAlertas} + ' alertas activas'"
+                       class="btn btn-warning btn-sm fw-semibold">
+                        <i class="bi bi-bell-fill me-1" aria-hidden="true"></i><span th:text="${totalAlertas}">0</span>
+                    </a>
 
                     <div class="d-flex align-items-center gap-2">
                         <div sec:authorize="isAuthenticated()" class="d-flex align-items-center gap-2">
