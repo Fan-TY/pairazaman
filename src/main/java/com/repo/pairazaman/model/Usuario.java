@@ -1,7 +1,13 @@
+
 package com.repo.pairazaman.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.repo.pairazaman.historial.Pago;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entidad de Usuario del sistema para autenticación y auditoría.
@@ -36,15 +42,23 @@ public class Usuario {
     @Column(nullable = false)
     private LocalDateTime fechaRegistro;
 
+    // Relación uno a uno con el técnico
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "tecnico_id")
+    @JsonIgnore
     private Tecnico tecnico;
 
+    // Pagos registrados por este usuario como cobrador
+    @OneToMany(mappedBy = "cobrador", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Pago> pagosRegistrados = new ArrayList<>();
 
     public Usuario() {
     }
 
-    public Usuario(String username, String password, String nombreCompleto, String email, Rol rol) {
+    public Usuario(String username, String password,
+                   String nombreCompleto, String email, Rol rol) {
+
         this.username = username;
         this.password = password;
         this.nombreCompleto = nombreCompleto;
@@ -61,6 +75,7 @@ public class Usuario {
     }
 
     // Getters y Setters
+
     public Long getId() {
         return id;
     }
@@ -133,4 +148,11 @@ public class Usuario {
         this.tecnico = tecnico;
     }
 
+    public List<Pago> getPagosRegistrados() {
+        return pagosRegistrados;
+    }
+
+    public void setPagosRegistrados(List<Pago> pagosRegistrados) {
+        this.pagosRegistrados = pagosRegistrados;
+    }
 }

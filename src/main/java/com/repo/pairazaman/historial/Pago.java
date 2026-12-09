@@ -1,7 +1,10 @@
+
 package com.repo.pairazaman.historial;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.repo.pairazaman.cliente.Cliente;
+import com.repo.pairazaman.model.Usuario;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -48,16 +51,24 @@ public class Pago {
     @Column(length = 250)
     private String observacion;
 
+    // Relación con el cliente
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "cliente_id", nullable = false)
     @JsonIgnore
     private Cliente cliente;
+
+    // Relación con el usuario que registra la cobranza
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_cobrador")
+    @JsonIgnore
+    private Usuario cobrador;
 
     @PrePersist
     void prePersist() {
         if (estado == null || estado.isBlank()) {
             estado = "PAGADO";
         }
+
         if ("PAGADO".equalsIgnoreCase(estado) && fechaPago == null) {
             fechaPago = LocalDate.now();
         }
@@ -141,5 +152,13 @@ public class Pago {
 
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
+    }
+
+    public Usuario getCobrador() {
+        return cobrador;
+    }
+
+    public void setCobrador(Usuario cobrador) {
+        this.cobrador = cobrador;
     }
 }
