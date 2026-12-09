@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+  <title>Ficha del cliente</title>
+</head>
+<body>
+<th:block th:fragment="content">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1" th:text="${cliente.nombresRazonSocial}">Cliente</h1>
+      <p class="text-muted mb-0">Ficha e historial del cliente</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a th:href="@{/clientes}" class="btn btn-light px-4">Volver</a>
+      <a th:href="@{'/clientes/editar/' + ${cliente.id}}" class="btn btn-pz px-4">
+        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i> Editar
+      </a>
+    </div>
+  </div>
+
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloDatos">
+    <div class="card-body p-4">
+      <h2 id="tituloDatos" class="h5 fw-bold mb-3">Datos del cliente</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-3">DNI/RUC</dt>
+        <dd class="col-sm-9" th:text="${cliente.dniRuc}">0000000000</dd>
+        <dt class="col-sm-3">Tipo</dt>
+        <dd class="col-sm-9" th:text="${#strings.capitalize(cliente.tipo.name().toLowerCase())}">Hogar</dd>
+        <dt class="col-sm-3">Estado</dt>
+        <dd class="col-sm-9">
+              <span th:if="${cliente.estado.name() == 'ACTIVO'}" class="badge text-bg-success">
+                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Activo
+              </span>
+          <span th:if="${cliente.estado.name() == 'INACTIVO'}" class="badge text-bg-secondary">
+                <i class="bi bi-dash-circle-fill me-1" aria-hidden="true"></i>Inactivo
+              </span>
+        </dd>
+        <dt class="col-sm-3">Dirección</dt>
+        <dd class="col-sm-9" th:text="${cliente.direccion != null} ? ${cliente.direccion} : '—'">—</dd>
+        <dt class="col-sm-3">Teléfono</dt>
+        <dd class="col-sm-9" th:text="${cliente.telefono != null} ? ${cliente.telefono} : '—'">—</dd>
+        <dt class="col-sm-3">Correo</dt>
+        <dd class="col-sm-9" th:text="${cliente.correo != null} ? ${cliente.correo} : '—'">—</dd>
+        <dt class="col-sm-3">Fecha de registro</dt>
+        <dd class="col-sm-9 mb-0" th:text="${cliente.fechaRegistro != null} ? ${#temporals.format(cliente.fechaRegistro, 'dd/MM/yyyy HH:mm')} : '—'">—</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloContratos">
+    <div class="card-body p-4">
+      <h2 id="tituloContratos" class="h5 fw-bold mb-3">Contratos</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Contratos del cliente</caption>
+          <thead class="table-light">
+          <tr><th scope="col">Código</th><th scope="col">Fecha de inicio</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(historial.contratos)}"><td colspan="3" class="text-muted">Sin contratos registrados.</td></tr>
+          <tr th:each="c : ${historial.contratos}">
+            <td th:text="${c.codigo}">CT-001</td>
+            <td th:text="${c.fechaInicio != null} ? ${#temporals.format(c.fechaInicio, 'dd/MM/yyyy')} : '—'">—</td>
+            <td th:text="${c.estado}">Activo</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloPagos">
+    <div class="card-body p-4">
+      <h2 id="tituloPagos" class="h5 fw-bold mb-3">Pagos</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Pagos del cliente</caption>
+          <thead class="table-light">
+          <tr><th scope="col">Fecha de pago</th><th scope="col" class="text-end">Monto</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(historial.pagos)}"><td colspan="3" class="text-muted">Sin pagos registrados.</td></tr>
+          <tr th:each="p : ${historial.pagos}">
+            <td th:text="${p.fechaPago != null} ? ${#temporals.format(p.fechaPago, 'dd/MM/yyyy')} : '—'">—</td>
+            <td class="text-end" th:text="'S/ ' + ${#numbers.formatDecimal(p.monto, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
+            <td th:text="${p.estado}">Pagado</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloReclamos">
+    <div class="card-body p-4">
+      <h2 id="tituloReclamos" class="h5 fw-bold mb-3">Reclamos</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Reclamos del cliente</caption>
+          <thead class="table-light">
+          <tr><th scope="col">Fecha</th><th scope="col">Descripción</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(historial.reclamos)}"><td colspan="3" class="text-muted">Sin reclamos registrados.</td></tr>
+          <tr th:each="r : ${historial.reclamos}">
+            <td th:text="${r.fechaRegistro != null} ? ${#temporals.format(r.fechaRegistro, 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+            <td th:text="${r.descripcion}">Descripción</td>
+            <td th:text="${r.estado}">Pendiente</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="tituloInstalaciones">
+    <div class="card-body p-4">
+      <h2 id="tituloInstalaciones" class="h5 fw-bold mb-3">Instalaciones</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Instalaciones del cliente</caption>
+          <thead class="table-light">
+          <tr><th scope="col">Fecha</th><th scope="col">Dirección</th><th scope="col">Estado</th></tr>
+          </thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(historial.instalaciones)}"><td colspan="3" class="text-muted">Sin instalaciones registradas.</td></tr>
+          <tr th:each="i : ${historial.instalaciones}">
+            <td th:text="${i.fechaInstalacion != null} ? ${#temporals.format(i.fechaInstalacion, 'dd/MM/yyyy')} : '—'">—</td>
+            <td th:text="${i.direccion != null} ? ${i.direccion} : '—'">—</td>
+            <td th:text="${i.estado}">Completado</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</th:block>
+</body>
+</html>

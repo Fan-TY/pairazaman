@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+  <title>Cliente</title>
+</head>
+<body>
+<th:block th:fragment="content">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="mb-4">
+        <h1 class="h2 fw-bold mb-1" th:text="${editando} ? 'Editar cliente' : 'Nuevo cliente'">Nuevo cliente</h1>
+        <p class="text-muted mb-0">Los campos marcados como obligatorios deben completarse.</p>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post" novalidate>
+            <input type="hidden" th:field="*{id}">
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-5">
+                <label for="dniRuc" class="form-label fw-semibold">DNI/RUC <span class="text-danger">(obligatorio)</span></label>
+                <input type="text" class="form-control" id="dniRuc" th:field="*{dniRuc}" th:errorclass="is-invalid"
+                       inputmode="numeric" maxlength="13" required
+                       th:attr="aria-invalid=${#fields.hasErrors('dniRuc')} ? 'true', aria-describedby=${#fields.hasErrors('dniRuc')} ? 'dniRucError'">
+                <div id="dniRucError" class="invalid-feedback" th:if="${#fields.hasErrors('dniRuc')}" th:errors="*{dniRuc}">Error</div>
+              </div>
+              <div class="col-12 col-md-7">
+                <label for="nombresRazonSocial" class="form-label fw-semibold">Nombres o razón social <span class="text-danger">(obligatorio)</span></label>
+                <input type="text" class="form-control" id="nombresRazonSocial" th:field="*{nombresRazonSocial}" th:errorclass="is-invalid"
+                       maxlength="150" required
+                       th:attr="aria-invalid=${#fields.hasErrors('nombresRazonSocial')} ? 'true', aria-describedby=${#fields.hasErrors('nombresRazonSocial')} ? 'nombresError'">
+                <div id="nombresError" class="invalid-feedback" th:if="${#fields.hasErrors('nombresRazonSocial')}" th:errors="*{nombresRazonSocial}">Error</div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-6">
+                <label for="tipo" class="form-label fw-semibold">Tipo de cliente <span class="text-danger">(obligatorio)</span></label>
+                <select class="form-select" id="tipo" th:field="*{tipo}" th:errorclass="is-invalid" required
+                        th:attr="aria-invalid=${#fields.hasErrors('tipo')} ? 'true', aria-describedby=${#fields.hasErrors('tipo')} ? 'tipoError'">
+                  <option value="">Selecciona un tipo</option>
+                  <option th:each="t : ${tipos}" th:value="${t}" th:text="${#strings.capitalize(t.name().toLowerCase())}">Hogar</option>
+                </select>
+                <div id="tipoError" class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="estado" class="form-label fw-semibold">Estado</label>
+                <select class="form-select" id="estado" th:field="*{estado}">
+                  <option th:each="e : ${estados}" th:value="${e}" th:text="${#strings.capitalize(e.name().toLowerCase())}">Activo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="direccion" class="form-label fw-semibold">Dirección</label>
+              <input type="text" class="form-control" id="direccion" th:field="*{direccion}" th:errorclass="is-invalid" maxlength="200"
+                     th:attr="aria-invalid=${#fields.hasErrors('direccion')} ? 'true', aria-describedby=${#fields.hasErrors('direccion')} ? 'direccionError'">
+              <div id="direccionError" class="invalid-feedback" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}">Error</div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-md-5">
+                <label for="telefono" class="form-label fw-semibold">Teléfono</label>
+                <input type="tel" class="form-control" id="telefono" th:field="*{telefono}" th:errorclass="is-invalid" maxlength="20"
+                       th:attr="aria-invalid=${#fields.hasErrors('telefono')} ? 'true', aria-describedby=${#fields.hasErrors('telefono')} ? 'telefonoError'">
+                <div id="telefonoError" class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Error</div>
+              </div>
+              <div class="col-12 col-md-7">
+                <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+                <input type="email" class="form-control" id="correo" th:field="*{correo}" th:errorclass="is-invalid" maxlength="100"
+                       th:attr="aria-invalid=${#fields.hasErrors('correo')} ? 'true', aria-describedby=${#fields.hasErrors('correo')} ? 'correoError'">
+                <div id="correoError" class="invalid-feedback" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}">Error</div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a th:href="@{/clientes}" class="btn btn-light px-4">Cancelar</a>
+              <button type="submit" class="btn btn-pz px-4">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Guardar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+  <title>Clientes</title>
+</head>
+<body>
+<th:block th:fragment="content">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Clientes</h1>
+      <p class="text-muted mb-0">Registra, busca y edita los datos de los clientes.</p>
+    </div>
+    <a th:href="@{/clientes/nuevo}" class="btn btn-pz px-4">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo cliente
+    </a>
+  </div>
+
+  <form th:action="@{/clientes}" method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-12 col-md-6">
+        <label for="nombre" class="form-label fw-semibold">Nombre o razón social</label>
+        <input type="search" class="form-control" id="nombre" name="nombre" th:value="${nombre}" placeholder="Buscar por nombre">
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="estado" class="form-label fw-semibold">Estado</label>
+        <select class="form-select" id="estado" name="estado">
+          <option value="">Todos</option>
+          <option th:each="e : ${estados}" th:value="${e}" th:selected="${estadoSeleccionado == e}"
+                  th:text="${#strings.capitalize(e.name().toLowerCase())}">Activo</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-pz flex-fill">
+          <i class="bi bi-search me-1" aria-hidden="true"></i> Buscar
+        </button>
+        <a th:href="@{/clientes}" class="btn btn-light flex-fill">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Listado de clientes registrados</caption>
+        <thead class="table-light">
+        <tr>
+          <th scope="col" class="ps-4">DNI/RUC</th>
+          <th scope="col">Nombres o razón social</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="text-end pe-4">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(clientes)}">
+          <td colspan="7" class="text-center py-4 text-muted">No se encontraron clientes.</td>
+        </tr>
+        <tr th:each="c : ${clientes}">
+          <td class="ps-4" th:text="${c.dniRuc}">0000000000</td>
+          <th scope="row" class="fw-semibold" th:text="${c.nombresRazonSocial}">Nombre</th>
+          <td th:text="${#strings.capitalize(c.tipo.name().toLowerCase())}">Hogar</td>
+          <td th:text="${c.telefono != null} ? ${c.telefono} : '—'">—</td>
+          <td th:text="${c.correo != null} ? ${c.correo} : '—'">—</td>
+          <td>
+                  <span th:if="${c.estado.name() == 'ACTIVO'}" class="badge text-bg-success">
+                    <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Activo
+                  </span>
+            <span th:if="${c.estado.name() == 'INACTIVO'}" class="badge text-bg-secondary">
+                    <i class="bi bi-dash-circle-fill me-1" aria-hidden="true"></i>Inactivo
+                  </span>
+          </td>
+          <td class="text-end pe-4">
+            <div class="d-inline-flex gap-1">
+              <a th:href="@{'/clientes/' + ${c.id}}" class="btn btn-sm btn-outline-secondary"
+                 th:aria-label="'Ver ficha de ' + ${c.nombresRazonSocial}">
+                <i class="bi bi-eye" aria-hidden="true"></i><span class="ms-1">Ver</span>
+              </a>
+              <a th:href="@{'/clientes/editar/' + ${c.id}}" class="btn btn-sm btn-outline-primary"
+                 th:aria-label="'Editar a ' + ${c.nombresRazonSocial}">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i><span class="ms-1">Editar</span>
+              </a>
+              <form th:action="@{'/clientes/' + ${c.id} + '/estado'}" method="post" class="m-0">
+                <input type="hidden" name="estado" th:value="${c.estado.name() == 'ACTIVO'} ? 'INACTIVO' : 'ACTIVO'">
+                <button type="submit" class="btn btn-sm"
+                        th:classappend="${c.estado.name() == 'ACTIVO'} ? 'btn-outline-danger' : 'btn-outline-success'"
+                        th:aria-label="(${c.estado.name() == 'ACTIVO'} ? 'Desactivar a ' : 'Activar a ') + ${c.nombresRazonSocial}">
+                  <i class="bi" th:classappend="${c.estado.name() == 'ACTIVO'} ? 'bi-toggle-on' : 'bi-toggle-off'" aria-hidden="true"></i>
+                  <span class="ms-1" th:text="${c.estado.name() == 'ACTIVO'} ? 'Desactivar' : 'Activar'">Desactivar</span>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>
