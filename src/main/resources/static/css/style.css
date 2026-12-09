@@ -1,3 +1,12 @@
+/* ==========================================================================
+   Pairazaman - hoja de estilos
+   RNF-05  contraste y estados no solo por color
+   RNF-06  texto base >= 16 px (1rem), ampliable al 200 % y sin scroll
+           horizontal de la pagina en celular
+   RNF-07  foco siempre visible
+   Regla: todo tamano de texto se expresa en rem y nunca baja de 1rem.
+   ========================================================================== */
+
 :root {
     --pz-blue: #2000f0;
     --pz-blue-bright: #0a6cff;
@@ -7,14 +16,94 @@
     --pz-ink: #10204a;
     --pz-muted: #8a94b8;
     --pz-gradient: linear-gradient(135deg, #2000f0 0%, #0a6cff 100%);
+
+    /* RNF-06: base 16 px. Bootstrap usa estas variables en todos sus componentes */
+    --bs-body-font-size: 1rem;
+    --bs-body-line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Base: 100 % respeta el tamano que el usuario eligio en su navegador,
+   por eso el texto se puede agrandar hasta el doble sin perder funciones.
+   -------------------------------------------------------------------------- */
+html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
     color: #333333;
     background-color: #f4f6fb;
+    overflow-wrap: break-word;
 }
 
+img,
+svg,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Ningun texto de la interfaz baja de 16 px (anula los tamanos pequenos de Bootstrap) */
+small,
+.small,
+.badge,
+.form-text,
+.form-label,
+.invalid-feedback,
+.valid-feedback,
+.dropdown-item,
+.dropdown-header,
+.btn,
+.btn-sm,
+.form-control,
+.form-control-sm,
+.form-select,
+.form-select-sm,
+.input-group-text,
+.table,
+.table-sm,
+caption,
+.alert,
+.modal,
+.page-link,
+.pagination-sm .page-link,
+.nav-link,
+.breadcrumb,
+.list-group-item,
+.card-text,
+.text-muted {
+    font-size: 1rem;
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+    --bs-btn-font-size: 1rem;
+}
+
+/* Botones solo con icono y controles tactiles: area minima comoda en celular */
+.btn,
+.form-control,
+.form-select {
+    min-height: 2.75rem;
+}
+
+.btn-sm,
+.form-control-sm,
+.form-select-sm {
+    min-height: 2.5rem;
+}
+
+.btn-sm {
+    min-width: 2.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Barra de navegacion
+   -------------------------------------------------------------------------- */
 .navbar-pz {
     padding: 0.55rem 0;
     background: linear-gradient(90deg, var(--pz-navy) 0%, var(--pz-navy-2) 100%);
@@ -24,8 +113,9 @@ body {
 }
 
 .brand-logo {
-    height: 38px;
+    height: 2.4rem;
     width: auto;
+    max-width: 100%;
     filter: brightness(0) invert(1);
     transition: opacity 0.2s ease;
 }
@@ -46,7 +136,7 @@ body {
     border: 1px solid transparent;
     border-radius: 50rem;
     color: #c9d1ee;
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 500;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -105,13 +195,13 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.15);
     background: rgba(255, 255, 255, 0.07);
     color: #e6e9f7;
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 500;
 }
 
 .pz-user i {
     color: var(--pz-sky);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
 }
 
 .pz-logout {
@@ -122,7 +212,7 @@ body {
     border: 1px solid rgba(255, 99, 120, 0.45);
     background: transparent;
     color: #ff9aa8;
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 500;
     transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -133,18 +223,68 @@ body {
     color: #ffffff;
 }
 
-@media (max-width: 991.98px) {
-    .navbar-pz .navbar-collapse {
-        margin-top: 0.75rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .navbar-pz .navbar-nav {
-        gap: 0.6rem;
-    }
+/* --------------------------------------------------------------------------
+   Menus desplegables
+   -------------------------------------------------------------------------- */
+.pz-menu {
+    min-width: 14rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.5rem;
+    margin-top: 0.5rem !important;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(48, 160, 255, 0.25);
+    background: #0f1a45;
+    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.45);
 }
 
+.pz-menu .dropdown-header {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pz-sky);
+    padding: 0.4rem 0.75rem 0.5rem;
+}
+
+.pz-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-radius: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    color: #dfe4f7;
+    font-size: 1rem;
+    white-space: normal;
+}
+
+.pz-menu .dropdown-item i {
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.45rem;
+    background: rgba(48, 160, 255, 0.14);
+    color: var(--pz-sky);
+    font-size: 1rem;
+}
+
+.pz-menu .dropdown-item:hover,
+.pz-menu .dropdown-item:focus {
+    background: var(--pz-gradient);
+    color: #ffffff;
+}
+
+.pz-menu .dropdown-item:hover i,
+.pz-menu .dropdown-item:focus i {
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Componentes generales
+   -------------------------------------------------------------------------- */
 .card {
     transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
@@ -154,15 +294,28 @@ body {
 }
 
 .badge {
+    font-size: 1rem;
     font-weight: 500;
     padding: 0.4em 0.7em;
+    white-space: normal;
 }
 
 .table th {
-    font-size: 0.825rem;
+    font-size: 1rem;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.03em;
     font-weight: 600;
+}
+
+.table th,
+.table td {
+    overflow-wrap: break-word;
+}
+
+.table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .btn {
@@ -179,6 +332,56 @@ body {
     --bs-btn-active-border-color: #1600a8;
 }
 
+.btn-pz {
+    border: 0;
+    color: #ffffff;
+    font-weight: 600;
+    background: var(--pz-gradient);
+    box-shadow: 0 0.5rem 1.2rem rgba(32, 0, 240, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-pz:hover,
+.btn-pz:focus {
+    color: #ffffff;
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 0.8rem 1.6rem rgba(32, 0, 240, 0.4);
+}
+
+textarea {
+    width: 100%;
+    min-height: 7.5rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    color: #1f2937;
+    background: #ffffff;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: 2px solid rgba(15, 61, 92, 0.35);
+    border-color: #0f3d5c;
+}
+
+textarea:disabled {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+/* Selects con ancho fijo en px (inline en algunas plantillas): que crezcan con el texto */
+.form-select-sm {
+    width: auto !important;
+    min-width: 9rem;
+    max-width: 100% !important;
+}
+
+/* --------------------------------------------------------------------------
+   Pie de pagina
+   -------------------------------------------------------------------------- */
 .pz-footer {
     position: relative;
     margin-top: auto;
@@ -195,78 +398,29 @@ body {
 }
 
 .pz-footer-logo {
-    height: 40px;
+    height: 2.5rem;
     width: auto;
+    max-width: 100%;
     filter: brightness(0) invert(1);
 }
 
 .pz-footer-tagline {
-    font-size: 0.82rem;
+    font-size: 1rem;
     max-width: 22rem;
-}
-
-.pz-menu {
-    min-width: 14rem;
-    padding: 0.5rem;
-    margin-top: 0.5rem !important;
-    border-radius: 0.9rem;
-    border: 1px solid rgba(48, 160, 255, 0.25);
-    background: #0f1a45;
-    box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.45);
-}
-
-.pz-menu .dropdown-header {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--pz-sky);
-    padding: 0.4rem 0.75rem 0.5rem;
-}
-
-.pz-menu .dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    border-radius: 0.6rem;
-    padding: 0.55rem 0.75rem;
-    color: #dfe4f7;
-    font-size: 0.875rem;
-}
-
-.pz-menu .dropdown-item i {
-    width: 1.5rem;
-    height: 1.5rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.45rem;
-    background: rgba(48, 160, 255, 0.14);
-    color: var(--pz-sky);
-    font-size: 0.85rem;
-}
-
-.pz-menu .dropdown-item:hover,
-.pz-menu .dropdown-item:focus {
-    background: var(--pz-gradient);
-    color: #ffffff;
-}
-
-.pz-menu .dropdown-item:hover i,
-.pz-menu .dropdown-item:focus i {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
 }
 
 .pz-footer-bottom {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.82rem;
+    font-size: 1rem;
 }
 
 .pz-footer-bottom strong {
     color: #ffffff;
 }
 
+/* --------------------------------------------------------------------------
+   Pantallas de acceso (login / registro)
+   -------------------------------------------------------------------------- */
 .pz-auth {
     position: relative;
     background: #f4f6fb;
@@ -298,8 +452,8 @@ body {
 }
 
 .pz-auth-subtitle {
-    font-size: 0.82rem;
-    color: #6b7699;
+    font-size: 1rem;
+    color: #55608a;
 }
 
 .pz-auth-title {
@@ -338,23 +492,6 @@ body {
     color: var(--pz-blue);
 }
 
-.btn-pz {
-    border: 0;
-    color: #ffffff;
-    font-weight: 600;
-    background: var(--pz-gradient);
-    box-shadow: 0 0.5rem 1.2rem rgba(32, 0, 240, 0.3);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-.btn-pz:hover,
-.btn-pz:focus {
-    color: #ffffff;
-    transform: translateY(-2px);
-    filter: brightness(1.08);
-    box-shadow: 0 0.8rem 1.6rem rgba(32, 0, 240, 0.4);
-}
-
 .pz-auth-link {
     color: var(--pz-blue);
     font-weight: 600;
@@ -366,28 +503,9 @@ body {
     text-decoration: underline;
 }
 
-textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 0.9rem;
-  color: #1f2937;
-  background: #ffffff;
-  resize: vertical;
-}
-
-textarea:focus {
-  outline: 2px solid rgba(15, 61, 92, 0.35);
-  border-color: #0f3d5c;
-}
-
-textarea:disabled {
-  background: #f1f5f9;
-  cursor: not-allowed;
-}
+/* --------------------------------------------------------------------------
+   Accesibilidad: teclado y foco (RNF-07)
+   -------------------------------------------------------------------------- */
 .skip-link:focus {
     position: fixed;
     top: 0.5rem;
@@ -428,29 +546,91 @@ summary:focus-visible,
     outline-offset: -3px;
 }
 
-.navbar-pz .nav-link {
-    font-size: 1rem;
+/* --------------------------------------------------------------------------
+   Responsivo (RNF-04 / RNF-06): sin scroll horizontal de la pagina en celular
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .navbar-pz .navbar-collapse {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .navbar-pz .navbar-nav {
+        gap: 0.6rem;
+    }
+
+    .navbar-pz .nav-link,
+    .pz-user,
+    .pz-logout {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    /* El menu desplegable ocupa el ancho disponible, no se sale de la pantalla */
+    .pz-menu {
+        position: static !important;
+        transform: none !important;
+        width: 100%;
+        max-width: 100%;
+        margin-top: 0.4rem !important;
+    }
 }
 
-.pz-user,
-.pz-logout {
-    font-size: 0.95rem;
+@media (max-width: 767.98px) {
+    main .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    /* Los titulos y botones de cada pantalla se apilan */
+    main .d-flex.justify-content-between {
+        flex-direction: column;
+        align-items: stretch !important;
+    }
+
+    main .d-flex.justify-content-between > .btn {
+        width: 100%;
+    }
+
+    /* Botones de accion dentro de las tablas: pueden saltar de linea */
+    td .d-inline-flex {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .pz-auth-card {
+        border-radius: 0.75rem;
+    }
 }
 
-.table th,
-.pz-footer-tagline,
-.pz-footer-bottom,
-.pz-auth-subtitle,
-.pz-menu .dropdown-header {
-    font-size: 0.875rem;
+@media (max-width: 575.98px) {
+    .card-body {
+        padding: 1rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+
+    .h2,
+    h1 {
+        font-size: 1.6rem;
+    }
 }
 
-.pz-menu .dropdown-item,
-.pz-menu .dropdown-item i,
-textarea {
-    font-size: 1rem;
-}
+/* Quien prefiere menos movimiento no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 
-.pz-auth-subtitle {
-    color: #55608a;
+    .btn-pz:hover,
+    .btn-pz:focus {
+        transform: none;
+    }
 }

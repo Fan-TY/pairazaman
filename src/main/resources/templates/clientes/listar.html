@@ -75,3 +75,29 @@
             <div class="d-inline-flex gap-1">
               <a th:href="@{'/clientes/' + ${c.id}}" class="btn btn-sm btn-outline-secondary"
                  th:aria-label="'Ver ficha de ' + ${c.nombresRazonSocial}">
+                <i class="bi bi-eye" aria-hidden="true"></i><span class="visually-hidden">Ver ficha</span>
+              </a>
+              <a sec:authorize="hasAnyRole('GERENTE','SECRETARIA')"
+                 th:href="@{'/clientes/editar/' + ${c.id}}" class="btn btn-sm btn-outline-primary"
+                 th:aria-label="'Editar a ' + ${c.nombresRazonSocial}">
+                <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span>
+              </a>
+              <form sec:authorize="hasAnyRole('GERENTE','SECRETARIA')"
+                    th:action="@{'/clientes/' + ${c.id} + '/estado'}" method="post" class="m-0">
+                <input type="hidden" name="estado" th:value="${c.estado.name() == 'ACTIVO'} ? 'INACTIVO' : 'ACTIVO'">
+                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                        th:aria-label="(${c.estado.name() == 'ACTIVO'} ? 'Desactivar a ' : 'Activar a ') + ${c.nombresRazonSocial}">
+                  <i class="bi" th:classappend="${c.estado.name() == 'ACTIVO'} ? 'bi-toggle-on' : 'bi-toggle-off'" aria-hidden="true"></i>
+                  <span class="visually-hidden" th:text="${c.estado.name() == 'ACTIVO'} ? 'Desactivar' : 'Activar'">Desactivar</span>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>
