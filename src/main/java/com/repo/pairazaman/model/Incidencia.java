@@ -1,12 +1,11 @@
 package com.repo.pairazaman.model;
 
+import com.repo.pairazaman.historial.Instalacion;
 import jakarta.persistence.*;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Entidad principal que representa un evento o incidencia de seguridad.
- */
 @Entity
 @Table(name = "incidencias")
 public class Incidencia {
@@ -25,7 +24,7 @@ public class Incidencia {
     private LocalDate fecha;
 
     @Column(length = 10)
-    private String hora; // Formato HH:mm
+    private String hora;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -55,6 +54,13 @@ public class Incidencia {
 
     private LocalDateTime fechaActualizacion;
 
+    @Column(name = "fecha_resolucion")
+    private LocalDateTime fechaResolucion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "orden_trabajo_id")
+    private Instalacion ordenTrabajo;
+
     public Incidencia() {
     }
 
@@ -72,14 +78,24 @@ public class Incidencia {
         if (this.prioridad == null) {
             this.prioridad = Prioridad.MEDIA;
         }
+        sincronizarResolucion();
     }
 
     @PreUpdate
     public void preUpdate() {
         this.fechaActualizacion = LocalDateTime.now();
+        sincronizarResolucion();
     }
 
-    // Getters y Setters
+    private void sincronizarResolucion() {
+        boolean cerrada = this.estado == EstadoIncidencia.RESUELTO || this.estado == EstadoIncidencia.CERRADO;
+        if (cerrada && this.fechaResolucion == null) {
+            this.fechaResolucion = LocalDateTime.now();
+        } else if (!cerrada) {
+            this.fechaResolucion = null;
+        }
+    }
+
     public Long getId() {
         return id;
     }
@@ -182,5 +198,33 @@ public class Incidencia {
 
     public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
         this.fechaActualizacion = fechaActualizacion;
+    }
+
+    public LocalDateTime getFechaResolucion() {
+        return fechaResolucion;
+    }
+
+    public void setFechaResolucion(LocalDateTime fechaResolucion) {
+        this.fechaResolucion = fechaResolucion;
+    }
+
+    public Instalacion getOrdenTrabajo() {
+        return ordenTrabajo;
+    }
+
+    public void setOrdenTrabajo(Instalacion ordenTrabajo) {
+        this.ordenTrabajo = ordenTrabajo;
+    }
+
+    public Long getMinutosAtencion() {
+        if (fechaRegistro == null) {
+            return 0L;
+        }
+        LocalDateTime fin = fechaResolucion != null ? fechaResolucion : LocalDateTime.now();
+        return Duration.between(fechaRegistro, fin).toMinutes();
+    }
+
+    public boolean isFueraDeSla() {
+        return getMinutosAtencion() > 120;
     }
 }

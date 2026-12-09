@@ -142,7 +142,13 @@ public class InstalacionController {
     @PostMapping("/{id}/estado")
     public String cambiarEstado(@PathVariable Long id,
                                 @RequestParam EstadoOrden estado,
+                                Authentication authentication,
                                 RedirectAttributes redirectAttributes) {
+        if (esSoloTecnico(authentication) && !esOrdenDelTecnico(id, authentication)) {
+            redirectAttributes.addFlashAttribute("mensajeError",
+                    "Solo puedes actualizar las órdenes que tienes asignadas.");
+            return "redirect:/instalaciones";
+        }
         try {
             instalacionService.cambiarEstado(id, estado);
             redirectAttributes.addFlashAttribute("mensajeExito",
@@ -151,6 +157,28 @@ public class InstalacionController {
             redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
         }
         return "redirect:/instalaciones";
+    }
+
+    private boolean esSoloTecnico(Authentication authentication) {
+        Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
+        return roles.contains("ROLE_TECNICO")
+                && !roles.contains("ROLE_GERENTE")
+                && !roles.contains("ROLE_SECRETARIA");
+    }
+
+    private boolean esOrdenDelTecnico(Long ordenId, Authentication authentication) {
+        Long tecnicoId = usuarioService.buscarPorUsername(authentication.getName())
+                .map(Usuario::getTecnico)
+                .map(Tecnico::getId)
+                .orElse(null);
+        if (tecnicoId == null) {
+            return false;
+        }
+        return instalacionService.buscarPorId(ordenId)
+                .map(Instalacion::getTecnico)
+                .map(Tecnico::getId)
+                .filter(tecnicoId::equals)
+                .isPresent();
     }
 
     private void cargarFormulario(Model model, OrdenInstalacionDto dto, String titulo, boolean editando) {

@@ -1,10 +1,14 @@
 package com.repo.pairazaman.controller;
 
 import com.repo.pairazaman.dto.IncidenciaDto;
+import com.repo.pairazaman.historial.Instalacion;
 import com.repo.pairazaman.model.*;
 import com.repo.pairazaman.service.CamaraService;
 import com.repo.pairazaman.service.IncidenciaService;
+import com.repo.pairazaman.service.InstalacionService;
 import com.repo.pairazaman.service.UsuarioService;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -16,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
 
 @Controller
 @RequestMapping("/incidencias")
@@ -24,13 +29,16 @@ public class IncidenciaController {
     private final IncidenciaService incidenciaService;
     private final CamaraService camaraService;
     private final UsuarioService usuarioService;
+    private final InstalacionService instalacionService;
 
     public IncidenciaController(IncidenciaService incidenciaService,
                                 CamaraService camaraService,
-                                UsuarioService usuarioService) {
+                                UsuarioService usuarioService,
+                                InstalacionService instalacionService) {
         this.incidenciaService = incidenciaService;
         this.camaraService = camaraService;
         this.usuarioService = usuarioService;
+        this.instalacionService = instalacionService;
     }
 
     @GetMapping
@@ -119,11 +127,15 @@ public class IncidenciaController {
     }
 
     @GetMapping("/detalle/{id}")
-    public String detalle(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+    public String detalle(@PathVariable Long id,
+                          Authentication authentication,
+                          Model model,
+                          RedirectAttributes redirectAttributes) {
         return incidenciaService.buscarPorId(id)
                 .map(incidencia -> {
                     model.addAttribute("incidencia", incidencia);
                     model.addAttribute("estados", EstadoIncidencia.values());
+                    model.addAttribute("ordenes", ordenesDisponibles(authentication));
                     return "incidencias/detalle";
                 })
                 .orElseGet(() -> {
@@ -143,6 +155,41 @@ public class IncidenciaController {
             redirectAttributes.addFlashAttribute("mensajeError", "Error al actualizar estado.");
         }
         return "redirect:/incidencias/detalle/" + id;
+    }
+
+    @PostMapping("/{id}/vincular-orden")
+    public String vincularOrden(@PathVariable Long id,
+                                @RequestParam(required = false) Long ordenId,
+                                Authentication authentication,
+                                RedirectAttributes redirectAttributes) {
+        if (ordenId != null && ordenesDisponibles(authentication).stream()
+                .noneMatch(o -> ordenId.equals(o.getId()))) {
+            redirectAttributes.addFlashAttribute("mensajeError",
+                    "Solo puedes vincular órdenes que tienes asignadas.");
+            return "redirect:/incidencias/detalle/" + id;
+        }
+        try {
+            incidenciaService.vincularOrden(id, ordenId);
+            redirectAttributes.addFlashAttribute("mensajeExito", ordenId == null
+                    ? "Orden de trabajo desvinculada."
+                    : "Incidencia vinculada a la orden #" + ordenId + ".");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
+        }
+        return "redirect:/incidencias/detalle/" + id;
+    }
+
+    private List<Instalacion> ordenesDisponibles(Authentication authentication) {
+        Set<String> roles = AuthorityUtils.authorityListToSet(authentication.getAuthorities());
+        boolean soloTecnico = roles.contains("ROLE_TECNICO") && !roles.contains("ROLE_GERENTE");
+        Long tecnicoId = null;
+        if (soloTecnico) {
+            tecnicoId = usuarioService.buscarPorUsername(authentication.getName())
+                    .map(Usuario::getTecnico)
+                    .map(Tecnico::getId)
+                    .orElse(-1L);
+        }
+        return instalacionService.listar(null, tecnicoId);
     }
 
     @GetMapping("/eliminar/{id}")

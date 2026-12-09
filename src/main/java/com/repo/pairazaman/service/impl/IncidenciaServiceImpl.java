@@ -1,6 +1,8 @@
 package com.repo.pairazaman.service.impl;
 
 import com.repo.pairazaman.dto.IncidenciaDto;
+import com.repo.pairazaman.historial.Instalacion;
+import com.repo.pairazaman.historial.InstalacionRepository;
 import com.repo.pairazaman.model.*;
 import com.repo.pairazaman.repository.CamaraRepository;
 import com.repo.pairazaman.repository.IncidenciaRepository;
@@ -17,11 +19,14 @@ public class IncidenciaServiceImpl implements IncidenciaService {
 
     private final IncidenciaRepository incidenciaRepository;
     private final CamaraRepository camaraRepository;
+    private final InstalacionRepository instalacionRepository;
 
     public IncidenciaServiceImpl(IncidenciaRepository incidenciaRepository,
-                                 CamaraRepository camaraRepository) {
+                                 CamaraRepository camaraRepository,
+                                 InstalacionRepository instalacionRepository) {
         this.incidenciaRepository = incidenciaRepository;
         this.camaraRepository = camaraRepository;
+        this.instalacionRepository = instalacionRepository;
     }
 
     @Override
@@ -89,6 +94,20 @@ public class IncidenciaServiceImpl implements IncidenciaService {
         Incidencia incidencia = incidenciaRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Incidencia no encontrada con ID: " + id));
         incidencia.setEstado(nuevoEstado);
+        incidenciaRepository.save(incidencia);
+    }
+
+    @Override
+    public void vincularOrden(Long incidenciaId, Long ordenId) {
+        Incidencia incidencia = incidenciaRepository.findById(incidenciaId)
+                .orElseThrow(() -> new IllegalArgumentException("Incidencia no encontrada con ID: " + incidenciaId));
+        if (ordenId == null) {
+            incidencia.setOrdenTrabajo(null);
+        } else {
+            Instalacion orden = instalacionRepository.findById(ordenId)
+                    .orElseThrow(() -> new IllegalArgumentException("La orden de trabajo no existe."));
+            incidencia.setOrdenTrabajo(orden);
+        }
         incidenciaRepository.save(incidencia);
     }
 

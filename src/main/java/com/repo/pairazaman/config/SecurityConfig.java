@@ -33,7 +33,6 @@ public class SecurityConfig {
                 """);
     }
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -44,14 +43,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/reclamos/**").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
                         .requestMatchers("/api/incidencias/**").hasAnyRole("GERENTE", "TECNICO")
                         .requestMatchers("/api/**").hasRole("GERENTE")
-                        .requestMatchers("/reportes/**").hasAnyRole("GERENTE", "COBRANZA")
+                        .requestMatchers("/reportes/**").hasRole("GERENTE")
                         .requestMatchers("/alertas/**").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")
                         .requestMatchers("/usuarios/**", "/planes/**").hasRole("GERENTE")
                         .requestMatchers("/camaras/**").hasRole("GERENTE")
                         .requestMatchers("/contratos/**").hasAnyRole("GERENTE", "SECRETARIA")
-                        .requestMatchers("/clientes/**").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")
+                        .requestMatchers("/clientes/nuevo", "/clientes/editar/**").hasAnyRole("GERENTE", "SECRETARIA")
+                        .requestMatchers(HttpMethod.GET, "/clientes", "/clientes/*").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")
+                        .requestMatchers("/clientes/**").hasAnyRole("GERENTE", "SECRETARIA")
                         .requestMatchers(HttpMethod.GET, "/instalaciones").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
                         .requestMatchers("/instalaciones/mis-ordenes/**").hasAnyRole("GERENTE", "TECNICO")
+                        .requestMatchers(HttpMethod.POST, "/instalaciones/*/estado").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
                         .requestMatchers("/instalaciones/**", "/tecnicos/**").hasAnyRole("GERENTE", "SECRETARIA")
                         .requestMatchers("/reclamos/**").hasAnyRole("GERENTE", "SECRETARIA", "TECNICO")
                         .requestMatchers("/incidencias/eliminar/**").hasRole("GERENTE")

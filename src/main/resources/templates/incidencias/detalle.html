@@ -80,11 +80,63 @@
                 </div>
             </div>
 
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Atención y orden de trabajo</h5>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <span class="text-muted small text-uppercase fw-semibold d-block">Tiempo de atención</span>
+                                <strong class="fs-5"
+                                        th:text="${incidencia.minutosAtencion / 60} + ' h ' + ${incidencia.minutosAtencion % 60} + ' min'">0 h 0 min</strong>
+                                <span th:if="${incidencia.fueraDeSla}" class="badge text-bg-danger ms-2">
+                                    <i class="bi bi-exclamation-circle-fill me-1"></i>Excede el SLA de 2 horas
+                                </span>
+                                <span th:unless="${incidencia.fueraDeSla}" class="badge text-bg-success ms-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Dentro del SLA de 2 horas
+                                </span>
+                                <small class="text-muted d-block mt-1" th:if="${incidencia.fechaResolucion != null}"
+                                       th:text="'Resuelta el ' + ${#temporals.format(incidencia.fechaResolucion, 'dd/MM/yyyy HH:mm')}">Resuelta</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <span class="text-muted small text-uppercase fw-semibold d-block">Orden de trabajo vinculada</span>
+                                <strong class="fs-5" th:if="${incidencia.ordenTrabajo != null}"
+                                        th:text="'Orden #' + ${incidencia.ordenTrabajo.id}">Orden #1</strong>
+                                <strong class="text-muted fs-5" th:if="${incidencia.ordenTrabajo == null}">Ninguna</strong>
+                                <small class="text-muted d-block" th:if="${incidencia.ordenTrabajo != null}"
+                                       th:text="${incidencia.ordenTrabajo.estadoOrden.etiqueta} + ' - ' + ${incidencia.ordenTrabajo.direccion}">Estado</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:action="@{'/incidencias/' + ${incidencia.id} + '/vincular-orden'}" method="post"
+                          class="d-flex flex-wrap gap-2 align-items-end">
+                        <div>
+                            <label for="ordenId" class="form-label fw-semibold">Vincular a una orden de trabajo</label>
+                            <select id="ordenId" name="ordenId" class="form-select">
+                                <option value="">-- Sin orden vinculada --</option>
+                                <option th:each="o : ${ordenes}"
+                                        th:value="${o.id}"
+                                        th:selected="${incidencia.ordenTrabajo != null and incidencia.ordenTrabajo.id == o.id}"
+                                        th:text="${'#' + o.id + ' - ' + (o.tipo != null ? o.tipo.etiqueta : 'Orden') + ' - ' + (o.cliente != null ? o.cliente.nombresRazonSocial : 'Sin cliente')}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary">
+                            <i class="bi bi-link-45deg me-1"></i> Guardar vínculo
+                        </button>
+                    </form>
+                </div>
+            </div>
+
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">Actualizar Estado de la Incidencia</h5>
                     <form th:action="@{'/incidencias/' + ${incidencia.id} + '/cambiar-estado'}" method="post" class="d-flex flex-wrap gap-2 align-items-center">
-                        <select name="estado" class="form-select w-auto">
+                        <label for="estadoIncidencia" class="visually-hidden">Nuevo estado de la incidencia</label>
+                        <select id="estadoIncidencia" name="estado" class="form-select w-auto">
                             <option th:each="est : ${estados}"
                                     th:value="${est}"
                                     th:text="${est.etiqueta}"

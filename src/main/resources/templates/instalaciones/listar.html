@@ -8,7 +8,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
             <h2 class="fw-bold mb-1" th:text="${soloLectura} ? 'Mis órdenes asignadas' : 'Instalaciones y órdenes de servicio'">Instalaciones</h2>
-            <p class="text-muted mb-0" th:text="${soloLectura} ? 'Órdenes que tienes asignadas.' : 'Programa instalaciones, reparaciones y mantenimientos, y asigna al técnico responsable.'">Descripción</p>
+            <p class="text-muted mb-0" th:text="${soloLectura} ? 'Órdenes que tienes asignadas. Actualiza su estado tras la visita.' : 'Programa instalaciones, reparaciones y mantenimientos, y asigna al técnico responsable.'">Descripción</p>
         </div>
         <div class="d-flex gap-2" th:unless="${soloLectura}">
             <a th:href="@{/instalaciones/agenda}" class="btn btn-outline-secondary shadow-sm">
@@ -69,7 +69,7 @@
                         <th scope="col">Dirección</th>
                         <th scope="col">Técnico</th>
                         <th scope="col">Estado</th>
-                        <th scope="col" class="text-end pe-4" th:unless="${soloLectura}">Acciones</th>
+                        <th scope="col" class="text-end pe-4">Acciones</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -101,15 +101,20 @@
                         <td>
                             <span class="badge" th:classappend="'text-bg-' + ${o.estadoOrden.colorBadge}" th:text="${o.estadoOrden.etiqueta}">Estado</span>
                         </td>
-                        <td class="text-end pe-4" th:unless="${soloLectura}">
+
+                        <td class="text-end pe-4">
                             <div class="d-flex justify-content-end align-items-center gap-2">
                                 <form th:action="@{'/instalaciones/' + ${o.id} + '/estado'}" method="post" class="m-0">
-                                    <select name="estado" class="form-select form-select-sm" title="Cambiar estado" onchange="this.form.submit()">
+                                    <label th:for="'estadoOrden' + ${o.id}" class="visually-hidden"
+                                           th:text="'Cambiar estado de la orden ' + ${o.id}">Cambiar estado</label>
+                                    <select th:id="'estadoOrden' + ${o.id}" name="estado" class="form-select form-select-sm"
+                                            title="Cambiar estado" onchange="this.form.submit()">
                                         <option th:each="est : ${estados}" th:value="${est}" th:text="${est.etiqueta}"
                                                 th:selected="${est == o.estadoOrden}"></option>
                                     </select>
                                 </form>
-                                <a th:href="@{'/instalaciones/editar/' + ${o.id}}" class="btn btn-sm btn-outline-warning" title="Editar / reasignar">
+                                <a th:unless="${soloLectura}" th:href="@{'/instalaciones/editar/' + ${o.id}}"
+                                   class="btn btn-sm btn-outline-warning" title="Editar / reasignar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                             </div>

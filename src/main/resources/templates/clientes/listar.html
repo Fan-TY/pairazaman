@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout/base :: layout(~{::content})}">
 <head>
   <title>Clientes</title>
 </head>
@@ -10,7 +10,7 @@
       <h1 class="h2 fw-bold mb-1">Clientes</h1>
       <p class="text-muted mb-0">Registra, busca y edita los datos de los clientes.</p>
     </div>
-    <a th:href="@{/clientes/nuevo}" class="btn btn-pz px-4">
+    <a sec:authorize="hasAnyRole('GERENTE','SECRETARIA')" th:href="@{/clientes/nuevo}" class="btn btn-pz px-4">
       <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo cliente
     </a>
   </div>
@@ -75,28 +75,3 @@
             <div class="d-inline-flex gap-1">
               <a th:href="@{'/clientes/' + ${c.id}}" class="btn btn-sm btn-outline-secondary"
                  th:aria-label="'Ver ficha de ' + ${c.nombresRazonSocial}">
-                <i class="bi bi-eye" aria-hidden="true"></i><span class="ms-1">Ver</span>
-              </a>
-              <a th:href="@{'/clientes/editar/' + ${c.id}}" class="btn btn-sm btn-outline-primary"
-                 th:aria-label="'Editar a ' + ${c.nombresRazonSocial}">
-                <i class="bi bi-pencil-square" aria-hidden="true"></i><span class="ms-1">Editar</span>
-              </a>
-              <form th:action="@{'/clientes/' + ${c.id} + '/estado'}" method="post" class="m-0">
-                <input type="hidden" name="estado" th:value="${c.estado.name() == 'ACTIVO'} ? 'INACTIVO' : 'ACTIVO'">
-                <button type="submit" class="btn btn-sm"
-                        th:classappend="${c.estado.name() == 'ACTIVO'} ? 'btn-outline-danger' : 'btn-outline-success'"
-                        th:aria-label="(${c.estado.name() == 'ACTIVO'} ? 'Desactivar a ' : 'Activar a ') + ${c.nombresRazonSocial}">
-                  <i class="bi" th:classappend="${c.estado.name() == 'ACTIVO'} ? 'bi-toggle-on' : 'bi-toggle-off'" aria-hidden="true"></i>
-                  <span class="ms-1" th:text="${c.estado.name() == 'ACTIVO'} ? 'Desactivar' : 'Activar'">Desactivar</span>
-                </button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</th:block>
-</body>
-</html>

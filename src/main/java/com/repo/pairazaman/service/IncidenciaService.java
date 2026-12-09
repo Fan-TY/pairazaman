@@ -21,6 +21,8 @@ public interface IncidenciaService {
 
     void cambiarEstado(Long id, EstadoIncidencia nuevoEstado);
 
+    void vincularOrden(Long incidenciaId, Long ordenId);
+
     void eliminar(Long id);
 
     long contarPorEstado(EstadoIncidencia estado);
