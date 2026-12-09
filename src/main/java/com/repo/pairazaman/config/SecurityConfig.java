@@ -31,7 +31,8 @@ public class SecurityConfig {
                         // Módulo de clientes (React) — se protegerá por roles cuando el frontend
                         // integre el login. Por ahora queda accesible para no romper la API.
                         .requestMatchers("/api/**").permitAll()
-                        .requestMatchers("/usuarios/**", "/reportes/**", "/planes/**", "/alertas/**").hasRole("GERENTE")
+                        .requestMatchers("/reportes/**").hasAnyRole("GERENTE", "COBRANZA")
+                        .requestMatchers("/usuarios/**", "/planes/**", "/alertas/**").hasRole("GERENTE")
                         .requestMatchers("/camaras/**").hasRole("GERENTE")
                         .requestMatchers("/contratos/**").hasAnyRole("GERENTE", "SECRETARIA")
                         .requestMatchers("/clientes/**").hasAnyRole("GERENTE", "SECRETARIA", "COBRANZA")

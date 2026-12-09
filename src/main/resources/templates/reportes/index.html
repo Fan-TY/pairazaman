@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+    <title>Reportes e indicadores</title>
+</head>
+<body>
+<th:block th:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill me-2"></i>Reportes e indicadores</h2>
+            <p class="text-muted mb-0">Resumen del negocio para el periodo seleccionado.</p>
+        </div>
+    </div>
+
+    <form th:action="@{/reportes}" method="get" class="card border-0 shadow-sm mb-4">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label for="desde" class="form-label fw-semibold">Desde</label>
+                <input type="date" id="desde" name="desde" class="form-control" th:value="${desde}">
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="hasta" class="form-label fw-semibold">Hasta</label>
+                <input type="date" id="hasta" name="hasta" class="form-control" th:value="${hasta}">
+            </div>
+            <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-pz px-4"><i class="bi bi-search me-1"></i> Generar</button>
+                <a th:href="@{/reportes/exportar(desde=${desde},hasta=${hasta})}" class="btn btn-outline-secondary">
+                    <i class="bi bi-download me-1"></i> Exportar CSV
+                </a>
+                <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                    <i class="bi bi-printer-fill me-1"></i> Imprimir
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Clientes activos</small>
+                    <h3 class="fw-bold mb-0 mt-1" th:text="${reporte.clientesActivos}">0</h3>
+                    <small class="text-muted">Nuevos en el periodo: <strong th:text="${reporte.clientesNuevos}">0</strong></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Ingresos</small>
+                    <h3 class="fw-bold mb-0 mt-1">S/ <span th:text="${#numbers.formatDecimal(reporte.ingresos, 1, 2)}">0.00</span></h3>
+                    <small class="text-muted">Pagos cobrados en el periodo</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Pagos pendientes</small>
+                    <h3 class="fw-bold mb-0 mt-1">S/ <span th:text="${#numbers.formatDecimal(reporte.pagosPendientes, 1, 2)}">0.00</span></h3>
+                    <small class="text-muted">Vencidos: <strong>S/ <span th:text="${#numbers.formatDecimal(reporte.pagosVencidos, 1, 2)}">0.00</span></strong></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Contratos activos</small>
+                    <h3 class="fw-bold mb-0 mt-1" th:text="${reporte.contratosActivos}">0</h3>
+                    <small class="text-muted">Vigentes actualmente</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100 border-start border-secondary border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Instalaciones programadas</small>
+                    <h3 class="fw-bold mb-0 mt-1" th:text="${reporte.instalacionesProgramadas}">0</h3>
+                    <small class="text-muted">Dentro del periodo</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-4">
+            <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Reclamos pendientes</small>
+                    <h3 class="fw-bold mb-0 mt-1" th:text="${reporte.reclamosPendientes}">0</h3>
+                    <small class="text-muted">Pendientes o en proceso</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-4">
+            <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body">
+                    <small class="text-muted text-uppercase fw-semibold">Fallas reportadas abiertas</small>
+                    <h3 class="fw-bold mb-0 mt-1" th:text="${reporte.incidenciasAbiertas}">0</h3>
+                    <small class="text-muted">Incidencias pendientes o en proceso</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold">Ingresos por día</h6>
+                    <canvas id="graficoIngresos" height="110" role="img" aria-label="Gráfico de ingresos por día"></canvas>
+                    <p class="text-muted small mt-2 mb-0" th:if="${#lists.isEmpty(reporte.etiquetasIngresos)}">
+                        No hay pagos cobrados en el periodo seleccionado.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold">Instalaciones por estado</h6>
+                    <canvas id="graficoInstalaciones" height="200" role="img" aria-label="Gráfico de instalaciones por estado"></canvas>
+                    <p class="text-muted small mt-2 mb-0" th:if="${#maps.isEmpty(reporte.instalacionesPorEstado)}">
+                        Sin instalaciones en el periodo.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold">Reclamos por estado</h6>
+                    <table class="table table-sm mb-0">
+                        <caption class="visually-hidden">Reclamos por estado</caption>
+                        <thead><tr><th scope="col">Estado</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+                        <tbody>
+                        <tr th:each="e : ${reporte.reclamosPorEstado}">
+                            <td th:text="${e.key}">PENDIENTE</td>
+                            <td class="text-end" th:text="${e.value}">0</td>
+                        </tr>
+                        <tr th:if="${#maps.isEmpty(reporte.reclamosPorEstado)}"><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold">Incidencias por estado</h6>
+                    <table class="table table-sm mb-0">
+                        <caption class="visually-hidden">Incidencias por estado</caption>
+                        <thead><tr><th scope="col">Estado</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+                        <tbody>
+                        <tr th:each="e : ${reporte.incidenciasPorEstado}">
+                            <td th:text="${e.key}">PENDIENTE</td>
+                            <td class="text-end" th:text="${e.value}">0</td>
+                        </tr>
+                        <tr th:if="${#maps.isEmpty(reporte.incidenciasPorEstado)}"><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold">Contratos por estado</h6>
+                    <table class="table table-sm mb-0">
+                        <caption class="visually-hidden">Contratos por estado</caption>
+                        <thead><tr><th scope="col">Estado</th><th scope="col" class="text-end">Cantidad</th></tr></thead>
+                        <tbody>
+                        <tr th:each="e : ${reporte.contratosPorEstado}">
+                            <td th:text="${e.key}">ACTIVO</td>
+                            <td class="text-end" th:text="${e.value}">0</td>
+                        </tr>
+                        <tr th:if="${#maps.isEmpty(reporte.contratosPorEstado)}"><td colspan="2" class="text-muted">Sin datos</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const etiquetasIngresos = /*[[${reporte.etiquetasIngresos}]]*/ [];
+        const valoresIngresos = /*[[${reporte.valoresIngresos}]]*/ [];
+        const instalaciones = /*[[${reporte.instalacionesPorEstado}]]*/ {};
+
+        new Chart(document.getElementById('graficoIngresos'), {
+          type: 'bar',
+          data: {
+            labels: etiquetasIngresos,
+            datasets: [{ label: 'Ingresos (S/)', data: valoresIngresos, backgroundColor: '#0d6efd' }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        new Chart(document.getElementById('graficoInstalaciones'), {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(instalaciones),
+            datasets: [{
+              data: Object.values(instalaciones),
+              backgroundColor: ['#ffc107', '#0d6efd', '#198754', '#6c757d']
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    </script>
+</th:block>
+</body>
+</html>
