@@ -365,3 +365,26 @@ body {
     color: var(--pz-blue-bright);
     text-decoration: underline;
 }
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: #1f2937;
+  background: #ffffff;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: 2px solid rgba(15, 61, 92, 0.35);
+  border-color: #0f3d5c;
+}
+
+textarea:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}

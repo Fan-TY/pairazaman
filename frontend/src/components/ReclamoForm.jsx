@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { crearReclamo } from '../api/reclamos'
 import { listarClientes } from '../api/clientes'
@@ -7,6 +6,8 @@ export default function ReclamoForm({ onGuardado, onCancelar }) {
   const [clienteId, setClienteId] = useState('')
   const [clientes, setClientes] = useState([])
   const [descripcion, setDescripcion] = useState('')
+  const [tipo, setTipo] = useState('RECLAMO')
+  const [prioridad, setPrioridad] = useState('MEDIA')
   const [error, setError] = useState('')
   const [cargandoClientes, setCargandoClientes] = useState(true)
   const [guardando, setGuardando] = useState(false)
@@ -33,16 +34,10 @@ export default function ReclamoForm({ onGuardado, onCancelar }) {
   }, [])
 
   function obtenerNombre(cliente) {
-    const nombreCompleto = [
-      cliente.nombres,
-      cliente.apellidos
-    ].filter(Boolean).join(' ')
-
     return (
+      cliente.nombresRazonSocial ||
       cliente.nombreCompleto ||
       cliente.nombre ||
-      nombreCompleto ||
-      cliente.razonSocial ||
       `Cliente #${cliente.id}`
     )
   }
@@ -51,8 +46,18 @@ export default function ReclamoForm({ onGuardado, onCancelar }) {
     e.preventDefault()
     setError('')
 
-    if (!clienteId || !descripcion.trim()) {
-      setError('Selecciona un cliente y escribe la descripción.')
+    if (!clienteId) {
+      setError('Debes seleccionar un cliente.')
+      return
+    }
+
+    if (!descripcion.trim()) {
+      setError('Debes ingresar la descripción del reclamo.')
+      return
+    }
+
+    if (descripcion.trim().length > 500) {
+      setError('La descripción no puede superar los 500 caracteres.')
       return
     }
 
@@ -61,13 +66,19 @@ export default function ReclamoForm({ onGuardado, onCancelar }) {
 
       await crearReclamo({
         clienteId: Number(clienteId),
-        descripcion: descripcion.trim()
+        descripcion: descripcion.trim(),
+        tipo,
+        prioridad
       })
 
       setClienteId('')
       setDescripcion('')
+      setTipo('RECLAMO')
+      setPrioridad('MEDIA')
 
-      if (onGuardado) onGuardado()
+      if (onGuardado) {
+        onGuardado()
+      }
     } catch (e) {
       setError(e.message)
     } finally {
@@ -77,59 +88,106 @@ export default function ReclamoForm({ onGuardado, onCancelar }) {
 
   return (
     <section className="panel">
-      <h2>Registrar reclamo</h2>
+      <div className="panel-titulo">
+        <div>
+          <h2>Registrar reclamo</h2>
+          <p>Registra una falla, avería o reclamo reportado por un cliente.</p>
+        </div>
+      </div>
 
       <form className="formulario" onSubmit={manejarEnvio}>
-        <label htmlFor="clienteId">Seleccionar cliente</label>
-
-        <select
-          id="clienteId"
-          value={clienteId}
-          onChange={(e) => setClienteId(e.target.value)}
-          required
-          disabled={cargandoClientes || clientes.length === 0}
-        >
-          <option value="">
-            {cargandoClientes
-              ? 'Cargando clientes...'
-              : clientes.length === 0
-                ? 'No hay clientes registrados'
-                : 'Selecciona un cliente'}
-          </option>
-
-          {clientes.map((cliente) => (
-            <option key={cliente.id} value={cliente.id}>
-              {obtenerNombre(cliente)} (ID: {cliente.id})
+        <label className="ancho-completo" htmlFor="clienteId">
+          Cliente
+          <select
+            id="clienteId"
+            value={clienteId}
+            onChange={(e) => setClienteId(e.target.value)}
+            required
+            disabled={cargandoClientes || clientes.length === 0}
+          >
+            <option value="">
+              {cargandoClientes
+                ? 'Cargando clientes...'
+                : clientes.length === 0
+                  ? 'No hay clientes registrados'
+                  : 'Selecciona un cliente'}
             </option>
-          ))}
-        </select>
 
-        <label htmlFor="descripcion">Descripción del reclamo</label>
+            {clientes.map((cliente) => (
+              <option key={cliente.id} value={cliente.id}>
+                {obtenerNombre(cliente)} - ID: {cliente.id}
+              </option>
+            ))}
+          </select>
+        </label>
 
-        <textarea
-          id="descripcion"
-          rows="4"
-          maxLength="500"
-          value={descripcion}
-          onChange={(e) => setDescripcion(e.target.value)}
-          placeholder="Describe el reclamo del cliente"
-          required
-        />
+        <label htmlFor="tipo">
+          Tipo de reclamo
+          <select
+            id="tipo"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+            required
+          >
+            <option value="RECLAMO">Reclamo</option>
+            <option value="FALLA">Falla del servicio</option>
+            <option value="AVERIA">Avería técnica</option>
+          </select>
+        </label>
 
-        {error && <p role="alert">{error}</p>}
+        <label htmlFor="prioridad">
+          Prioridad
+          <select
+            id="prioridad"
+            value={prioridad}
+            onChange={(e) => setPrioridad(e.target.value)}
+            required
+          >
+            <option value="BAJA">Baja</option>
+            <option value="MEDIA">Media</option>
+            <option value="ALTA">Alta</option>
+          </select>
+        </label>
 
-        <button
-          type="submit"
-          disabled={guardando || cargandoClientes || clientes.length === 0}
-        >
-          {guardando ? 'Guardando...' : 'Registrar reclamo'}
-        </button>
+        <label className="ancho-completo" htmlFor="descripcion">
+          Descripción del reclamo
+          <textarea
+            id="descripcion"
+            rows="5"
+            maxLength={500}
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
+            placeholder="Describe detalladamente el problema reportado por el cliente..."
+            required
+          />
+          <span>{descripcion.length}/500 caracteres</span>
+        </label>
 
-        {onCancelar && (
-          <button type="button" onClick={onCancelar}>
-            Cancelar
-          </button>
+        {error && (
+          <p className="campo-error ancho-completo" role="alert">
+            {error}
+          </p>
         )}
+
+        <div className="acciones ancho-completo">
+          <button
+            type="submit"
+            disabled={guardando || cargandoClientes || clientes.length === 0}
+          >
+            {guardando ? 'Registrando...' : 'Registrar reclamo'}
+          </button>
+
+          {onCancelar && (
+            <button
+              type="button"
+              className="secundario"
+              onClick={onCancelar}
+              disabled={guardando}
+            >
+              Cancelar
+            </button>
+          )}
+        </div>
       </form>
     </section>
   )
