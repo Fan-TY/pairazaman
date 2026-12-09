@@ -27,9 +27,16 @@ public interface IncidenciaRepository extends JpaRepository<Incidencia, Long> {
     List<Incidencia> findAllByOrderByFechaDescHoraDesc();
 
     @Query("SELECT i FROM Incidencia i WHERE " +
-           "(:estado IS NULL OR i.estado = :estado) AND " +
-           "(:tipo IS NULL OR i.tipo = :tipo) " +
-           "ORDER BY i.fecha DESC, i.hora DESC")
+            "(:estado IS NULL OR i.estado = :estado) AND " +
+            "(:tipo IS NULL OR i.tipo = :tipo) " +
+            "ORDER BY i.fecha DESC, i.hora DESC")
     List<Incidencia> filtrar(@Param("estado") EstadoIncidencia estado,
                              @Param("tipo") TipoIncidencia tipo);
+
+    @Query("SELECT i FROM Incidencia i WHERE i.estado IN :estados " +
+            "AND (i.prioridad IN :prioridades OR i.tipo = :tipo) " +
+            "ORDER BY i.fechaRegistro ASC")
+    List<Incidencia> buscarInterrupciones(@Param("estados") List<EstadoIncidencia> estados,
+                                          @Param("prioridades") List<Prioridad> prioridades,
+                                          @Param("tipo") TipoIncidencia tipo);
 }

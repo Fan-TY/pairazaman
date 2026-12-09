@@ -28,4 +28,9 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
     @Query("update Contrato c set c.estado = 'VENCIDO' "
             + "where c.estado = 'ACTIVO' and c.fechaFin is not null and c.fechaFin < :hoy")
     int marcarVencidos(@Param("hoy") LocalDate hoy);
+
+    @Query("select c from Contrato c join fetch c.cliente "
+            + "where c.estado in ('ACTIVO', 'VENCIDO') and c.fechaFin is not null "
+            + "and c.fechaFin between :desde and :hasta order by c.fechaFin asc")
+    List<Contrato> buscarPorVencimiento(@Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta);
 }

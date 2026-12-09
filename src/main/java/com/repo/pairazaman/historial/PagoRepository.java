@@ -1,13 +1,14 @@
-
 package com.repo.pairazaman.historial;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -81,4 +82,14 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
             @Param("estado") String estado,
             @Param("filtro") String filtro
     );
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+        UPDATE Pago p
+        SET p.estado = 'VENCIDO'
+        WHERE UPPER(p.estado) = 'PENDIENTE'
+        AND p.fechaVencimiento IS NOT NULL
+        AND p.fechaVencimiento < :hoy
+        """)
+    int marcarVencidos(@Param("hoy") LocalDate hoy);
 }
