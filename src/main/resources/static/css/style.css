@@ -388,3 +388,69 @@ textarea:disabled {
   background: #f1f5f9;
   cursor: not-allowed;
 }
+.skip-link:focus {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    color: #10204a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+main:focus {
+    outline: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.page-link:focus {
+    outline: 3px solid #0a6cff;
+    outline-offset: 2px;
+}
+
+.navbar-pz a:focus-visible,
+.navbar-pz button:focus-visible,
+.pz-footer a:focus-visible {
+    outline-color: #ffffff;
+}
+
+.pz-menu .dropdown-item:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: -3px;
+}
+
+.navbar-pz .nav-link {
+    font-size: 1rem;
+}
+
+.pz-user,
+.pz-logout {
+    font-size: 0.95rem;
+}
+
+.table th,
+.pz-footer-tagline,
+.pz-footer-bottom,
+.pz-auth-subtitle,
+.pz-menu .dropdown-header {
+    font-size: 0.875rem;
+}
+
+.pz-menu .dropdown-item,
+.pz-menu .dropdown-item i,
+textarea {
+    font-size: 1rem;
+}
+
+.pz-auth-subtitle {
+    color: #55608a;
+}

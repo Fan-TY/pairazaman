@@ -89,10 +89,10 @@
                             <span class="badge bg-secondary" th:text="${inc.tipo.etiqueta}">Tipo</span>
                         </td>
                         <td>
-                            <span class="badge" th:classappend="'bg-' + ${inc.prioridad.colorBadge}" th:text="${inc.prioridad.etiqueta}">Prioridad</span>
+                            <span class="badge" th:classappend="'text-bg-' + ${inc.prioridad.colorBadge}" th:text="${inc.prioridad.etiqueta}">Prioridad</span>
                         </td>
                         <td>
-                            <span class="badge" th:classappend="'bg-' + ${inc.estado.colorBadge}" th:text="${inc.estado.etiqueta}">Estado</span>
+                            <span class="badge" th:classappend="'text-bg-' + ${inc.estado.colorBadge}" th:text="${inc.estado.etiqueta}">Estado</span>
                         </td>
                         <td>
                             <span th:text="${inc.fecha}">2026-11-16</span>
@@ -100,7 +100,7 @@
                         </td>
                         <td th:text="${inc.ubicacion}">Ubicación</td>
                         <td>
-                            <span th:if="${inc.camara != null}" class="badge bg-info-subtle text-info border border-info" th:text="${inc.camara.codigo}">CAM-01</span>
+                            <span th:if="${inc.camara != null}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle" th:text="${inc.camara.codigo}">CAM-01</span>
                             <span th:if="${inc.camara == null}" class="text-muted small">Sin cámara</span>
                         </td>
                         <td class="text-end pe-4">

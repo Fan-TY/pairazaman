@@ -83,7 +83,7 @@
                                th:text="'Vence en ' + ${c.diasParaVencer} + ' día(s)'">Vence en 10 día(s)</small>
                     </td>
                     <td>
-                            <span class="badge" th:classappend="'bg-' + ${c.estadoContrato.colorBadge}"
+                            <span class="badge" th:classappend="'text-bg-' + ${c.estadoContrato.colorBadge}"
                                   th:text="${c.estadoContrato.etiqueta}">Estado</span>
                     </td>
                     <td class="text-end pe-4">

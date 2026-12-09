@@ -1,12 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const alerts = document.querySelectorAll('.alert-dismissible');
-    alerts.forEach(function (alert) {
-        setTimeout(function () {
-            const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
-            if (bsAlert) {
-                bsAlert.close();
-            }
-        }, 5000);
+    document.querySelectorAll('i.bi').forEach(function (icono) {
+        icono.setAttribute('aria-hidden', 'true');
+    });
+
+    document.querySelectorAll('table thead th:not([scope])').forEach(function (th) {
+        th.setAttribute('scope', 'col');
     });
 
     const path = window.location.pathname;
@@ -14,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const href = link.getAttribute('href');
         if (href && href !== '#' && (path === href || path.startsWith(href + '/'))) {
             link.classList.add('active');
+            link.setAttribute('aria-current', 'page');
         }
     });
 });

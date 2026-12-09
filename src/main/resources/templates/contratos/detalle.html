@@ -12,7 +12,7 @@
                 <div>
                     <h2 class="fw-bold mb-1">
                         Contrato <span th:text="${contrato.codigo}">CT-0001</span>
-                        <span class="badge fs-6 align-middle ms-2" th:classappend="'bg-' + ${contrato.estadoContrato.colorBadge}"
+                        <span class="badge fs-6 align-middle ms-2" th:classappend="'text-bg-' + ${contrato.estadoContrato.colorBadge}"
                               th:text="${contrato.estadoContrato.etiqueta}">Activo</span>
                     </h2>
                     <p class="text-muted mb-0">Detalle y acciones del contrato de servicio.</p>

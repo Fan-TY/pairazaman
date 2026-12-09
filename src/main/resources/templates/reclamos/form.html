@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+  <title>Registrar reclamo</title>
+</head>
+<body>
+<th:block th:fragment="content">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="mb-4">
+        <h1 class="h2 fw-bold mb-1">Registrar reclamo</h1>
+        <p class="text-muted mb-0">Registra una falla, avería o reclamo reportado por un cliente. Los campos marcados como obligatorios deben completarse.</p>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form th:action="@{/reclamos/guardar}" th:object="${reclamo}" method="post" novalidate>
+
+            <div class="mb-3">
+              <label for="clienteId" class="form-label fw-semibold">Cliente <span class="text-danger">(obligatorio)</span></label>
+              <select class="form-select" id="clienteId" th:field="*{clienteId}" th:errorclass="is-invalid" required
+                      th:attr="aria-invalid=${#fields.hasErrors('clienteId')} ? 'true', aria-describedby=${#fields.hasErrors('clienteId')} ? 'clienteError'">
+                <option value="">Selecciona un cliente</option>
+                <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nombresRazonSocial} + ' — ' + ${c.dniRuc}">Cliente</option>
+              </select>
+              <div id="clienteError" class="invalid-feedback" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}">Error</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-6">
+                <label for="tipo" class="form-label fw-semibold">Tipo <span class="text-danger">(obligatorio)</span></label>
+                <select class="form-select" id="tipo" th:field="*{tipo}" th:errorclass="is-invalid" required
+                        th:attr="aria-invalid=${#fields.hasErrors('tipo')} ? 'true', aria-describedby=${#fields.hasErrors('tipo')} ? 'tipoError'">
+                  <option th:each="t : ${tipos}" th:value="${t.key}" th:text="${t.value}">Reclamo</option>
+                </select>
+                <div id="tipoError" class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="prioridad" class="form-label fw-semibold">Prioridad <span class="text-danger">(obligatorio)</span></label>
+                <select class="form-select" id="prioridad" th:field="*{prioridad}" th:errorclass="is-invalid" required
+                        th:attr="aria-invalid=${#fields.hasErrors('prioridad')} ? 'true', aria-describedby=${#fields.hasErrors('prioridad')} ? 'prioridadError'">
+                  <option th:each="p : ${prioridades}" th:value="${p.key}" th:text="${p.value}">Media</option>
+                </select>
+                <div id="prioridadError" class="invalid-feedback" th:if="${#fields.hasErrors('prioridad')}" th:errors="*{prioridad}">Error</div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="descripcion" class="form-label fw-semibold">Descripción <span class="text-danger">(obligatorio)</span></label>
+              <textarea class="form-control" id="descripcion" th:field="*{descripcion}" th:errorclass="is-invalid"
+                        rows="4" maxlength="500" required
+                        th:attr="aria-invalid=${#fields.hasErrors('descripcion')} ? 'true', aria-describedby=${#fields.hasErrors('descripcion')} ? 'descripcionAyuda descripcionError' : 'descripcionAyuda'"></textarea>
+              <div id="descripcionAyuda" class="form-text">Describe el problema con el mayor detalle posible. Máximo 500 caracteres.</div>
+              <div id="descripcionError" class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}">Error</div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <a th:href="@{/reclamos}" class="btn btn-light px-4">Cancelar</a>
+              <button type="submit" class="btn btn-pz px-4">
+                <i class="bi bi-check2-circle me-1" aria-hidden="true"></i> Registrar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

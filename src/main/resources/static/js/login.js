@@ -1,4 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('i.bi').forEach(function (icono) {
+        icono.setAttribute('aria-hidden', 'true');
+    });
+
     const boton = document.getElementById('togglePassword');
     const campo = document.getElementById('password');
     if (!boton || !campo) {

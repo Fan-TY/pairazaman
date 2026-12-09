@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/base :: layout(~{::content})}">
+<head>
+  <title>Reclamos</title>
+</head>
+<body>
+<th:block th:fragment="content">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Reclamos</h1>
+      <p class="text-muted mb-0">
+        Fallas, averías y reclamos reportados por los clientes.
+        <span class="badge text-bg-warning ms-1"><span th:text="${totalPendientes}">0</span> pendientes</span>
+      </p>
+    </div>
+    <a th:href="@{/reclamos/nuevo}" class="btn btn-pz px-4">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Registrar reclamo
+    </a>
+  </div>
+
+  <form th:action="@{/reclamos}" method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-3 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="filtroEstado" class="form-label fw-semibold">Estado</label>
+        <select class="form-select" id="filtroEstado" name="estado">
+          <option value="">Todos</option>
+          <option th:each="e : ${estados}" th:value="${e.key}" th:text="${e.value}"
+                  th:selected="${estadoSeleccionado == e.key}">Pendiente</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4">
+        <label for="filtroPrioridad" class="form-label fw-semibold">Prioridad</label>
+        <select class="form-select" id="filtroPrioridad" name="prioridad">
+          <option value="">Todas</option>
+          <option th:each="p : ${prioridades}" th:value="${p.key}" th:text="${p.value}"
+                  th:selected="${prioridadSeleccionada == p.key}">Media</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-pz flex-fill">
+          <i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtrar
+        </button>
+        <a th:href="@{/reclamos}" class="btn btn-light flex-fill">Limpiar</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <caption class="visually-hidden">Listado de reclamos registrados</caption>
+        <thead class="table-light">
+        <tr>
+          <th scope="col" class="ps-4">Fecha</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Prioridad</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="pe-4">Actualizar</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(reclamos)}">
+          <td colspan="7" class="text-center py-4 text-muted">No se encontraron reclamos.</td>
+        </tr>
+        <tr th:each="r : ${reclamos}">
+          <td class="ps-4 text-nowrap" th:text="${r.fechaRegistro != null} ? ${#temporals.format(r.fechaRegistro, 'dd/MM/yyyy HH:mm')} : '—'">—</td>
+          <th scope="row" class="fw-semibold">
+            <a th:href="@{'/clientes/' + ${r.clienteId}}" class="text-decoration-none" th:text="${r.clienteNombre}">Cliente</a>
+          </th>
+          <td th:text="${tipos[r.tipo] ?: r.tipo}">Reclamo</td>
+          <td style="min-width: 16rem;" th:text="${r.descripcion}">Descripción</td>
+          <td>
+                  <span class="badge"
+                        th:classappend="${r.prioridad == 'ALTA'} ? 'text-bg-danger' : (${r.prioridad == 'MEDIA'} ? 'text-bg-warning' : 'text-bg-success')">
+                    <i class="bi me-1" aria-hidden="true"
+                       th:classappend="${r.prioridad == 'ALTA'} ? 'bi-exclamation-triangle-fill' : (${r.prioridad == 'MEDIA'} ? 'bi-dash-circle-fill' : 'bi-arrow-down-circle-fill')"></i>
+                    <span th:text="${prioridades[r.prioridad] ?: r.prioridad}">Media</span>
+                  </span>
+          </td>
+          <td>
+                  <span class="badge"
+                        th:classappend="${r.estado == 'PENDIENTE'} ? 'text-bg-warning' : (${r.estado == 'EN_PROCESO'} ? 'text-bg-primary' : (${r.estado == 'RESUELTO'} ? 'text-bg-success' : 'text-bg-secondary'))">
+                    <i class="bi me-1" aria-hidden="true"
+                       th:classappend="${r.estado == 'PENDIENTE'} ? 'bi-clock-fill' : (${r.estado == 'EN_PROCESO'} ? 'bi-gear-fill' : (${r.estado == 'RESUELTO'} ? 'bi-check-circle-fill' : 'bi-lock-fill'))"></i>
+                    <span th:text="${estados[r.estado] ?: r.estado}">Pendiente</span>
+                  </span>
+          </td>
+          <td class="pe-4">
+            <form th:action="@{'/reclamos/' + ${r.id} + '/actualizar'}" method="post" class="d-flex flex-wrap gap-1 m-0">
+              <label th:for="'estado-' + ${r.id}" class="visually-hidden" th:text="'Estado del reclamo de ' + ${r.clienteNombre}">Estado</label>
+              <select class="form-select form-select-sm w-auto" name="estado" th:id="'estado-' + ${r.id}">
+                <option th:each="e : ${estados}" th:value="${e.key}" th:text="${e.value}"
+                        th:selected="${r.estado == e.key}">Pendiente</option>
+              </select>
+              <label th:for="'prioridad-' + ${r.id}" class="visually-hidden" th:text="'Prioridad del reclamo de ' + ${r.clienteNombre}">Prioridad</label>
+              <select class="form-select form-select-sm w-auto" name="prioridad" th:id="'prioridad-' + ${r.id}">
+                <option th:each="p : ${prioridades}" th:value="${p.key}" th:text="${p.value}"
+                        th:selected="${r.prioridad == p.key}">Media</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary"
+                      th:aria-label="'Guardar cambios del reclamo de ' + ${r.clienteNombre}">
+                <i class="bi bi-check2" aria-hidden="true"></i><span class="ms-1">Guardar</span>
+              </button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>
